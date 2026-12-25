@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Montserrat', system-ui, sans-serif;
+  }
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Splash Screen Animation: 1.5s fade-in + 1.5s fade-out = 3.0s */
+@keyframes splashFadeInOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+.animate-splash-logo {
+  animation: splashFadeInOut 3s ease-in-out forwards;
+}
