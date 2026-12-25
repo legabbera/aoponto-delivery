@@ -101,6 +101,13 @@ export default function App() {
     <>
       {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
 
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#D9481C] focus:px-4 focus:py-2 focus:text-xs focus:font-extrabold focus:text-white focus:shadow-lg"
+      >
+        Pular para o conteúdo principal
+      </a>
+
       {screen === 'landing' ? (
         <LandingPage
           onEnterApp={() => {
@@ -117,6 +124,7 @@ export default function App() {
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
               <button
                 type="button"
+                aria-label="Ir para o início do Ao Ponto Delivery"
                 onClick={() => setScreen('explore')}
                 className="flex items-center"
               >
@@ -151,6 +159,7 @@ export default function App() {
             </div>
           </header>
 
+          <main id="main-content">
           {screen === 'explore' && (
             <ExplorePage
               lojas={lojas}
@@ -236,6 +245,7 @@ export default function App() {
               )}
             </div>
           )}
+          </main>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Download,
   Flame,
@@ -13,6 +13,15 @@ import { WHATSAPP_SUPORTE } from '../data/stores';
 
 export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
   const [legalModal, setLegalModal] = useState(null); // 'lgpd' | 'termos' | null
+
+  useEffect(() => {
+    if (!legalModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLegalModal(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [legalModal]);
 
   const openWhatsApp = () => {
     window.open(
@@ -29,7 +38,7 @@ export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
       {/* CABEÇALHO */}
       <header className="sticky top-0 z-40 border-b border-[#E8DFD1] bg-[#FAF6EE]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="#home" className="flex items-center">
+          <a href="#home" aria-label="Ao Ponto Delivery - Início" className="flex items-center">
             <img src="/logo-cor.png" alt="Ao Ponto Delivery" className="h-10 w-auto object-contain sm:h-11" />
           </a>
 
@@ -76,6 +85,7 @@ export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
         </div>
       </header>
 
+      <main id="main-content">
       {/* 1ª SEÇÃO — HERO */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#1E1B18] via-[#2B1F1A] to-[#7C240B] px-4 py-16 text-white sm:py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
@@ -213,6 +223,7 @@ export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
           </button>
         </div>
       </section>
+      </main>
 
       {/* RODAPÉ */}
       <footer className="border-t border-[#E8DFD1] bg-[#1E1B18] px-4 py-10 text-white">
@@ -241,12 +252,17 @@ export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
       {/* Modal LGPD / Termos de Uso */}
       {legalModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 text-[#1E1B18] shadow-2xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-modal-title"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 text-[#1E1B18] shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-extrabold">
+              <h3 id="legal-modal-title" className="text-lg font-extrabold">
                 {legalModal === 'lgpd' ? 'Política de Privacidade (LGPD)' : 'Termos de Uso — Ao Ponto Delivery'}
               </h3>
-              <button type="button" onClick={() => setLegalModal(null)} className="rounded-lg p-1 hover:bg-gray-100">
+              <button type="button" aria-label="Fechar modal" onClick={() => setLegalModal(null)} className="rounded-lg p-1 hover:bg-gray-100">
                 <X className="h-5 w-5" />
               </button>
             </div>

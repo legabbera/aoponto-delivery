@@ -1,0 +1,18 @@
+# Ao Ponto Delivery
+
+> Plataforma de delivery local que conecta consumidores a assadeiras de frango assado na brasa e churrasquinhos parceiros no seu bairro, sem taxas abusivas.
+
+## Sobre o serviço
+
+O **Ao Ponto Delivery** permite encontrar pontos de frango assado e churrasquinho abertos por estado, cidade e bairro, montar pedidos direto do cardápio da loja e pagar diretamente ao estabelecimento via Pix, Cartão na entrega ou Dinheiro (ou retirar sem fila no balcão).
+
+## Como funciona
+
+1. **Escolha seu bairro**: detecção automática de estado e filtro por cidade e bairro.
+2. **Monte seu pedido**: escolha frango assado, espetinhos, acompanhamentos e bebidas com observações personalizadas.
+3. **Pague direto à loja**: Pix, cartão na maquininha ou dinheiro na entrega, com envio do resumo do pedido via WhatsApp da loja.
+
+## Links principais
+
+- Site e Web App (PWA): https://delivery.aoponto.app.br/
+- Sitemap: https://delivery.aoponto.app.br/sitemap.xml

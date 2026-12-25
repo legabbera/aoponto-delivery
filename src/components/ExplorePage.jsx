@@ -79,8 +79,10 @@ export function ExplorePage({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-4">
           <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Estado (Auto)</label>
+            <label htmlFor="explore-estado" className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Estado (Auto)</label>
             <select
+              id="explore-estado"
+              name="estado"
               value={estado}
               onChange={(e) => {
                 const uf = e.target.value;
@@ -89,7 +91,7 @@ export function ExplorePage({
                 setCidade(primCidade);
                 setBairro('Todos');
               }}
-              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-bold outline-none focus:border-[#D9481C]"
+              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-bold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
             >
               {Object.entries(ESTADOS_CIDADES).map(([uf, info]) => (
                 <option key={uf} value={uf}>
@@ -100,14 +102,16 @@ export function ExplorePage({
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Cidade</label>
+            <label htmlFor="explore-cidade" className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Cidade</label>
             <select
+              id="explore-cidade"
+              name="cidade"
               value={cidade}
               onChange={(e) => {
                 setCidade(e.target.value);
                 setBairro('Todos');
               }}
-              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-bold outline-none focus:border-[#D9481C]"
+              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-bold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
             >
               {cidadesDoEstado.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -116,11 +120,13 @@ export function ExplorePage({
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Bairro</label>
+            <label htmlFor="explore-bairro" className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Bairro</label>
             <select
+              id="explore-bairro"
+              name="bairro"
               value={bairro}
               onChange={(e) => setBairro(e.target.value)}
-              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-bold outline-none focus:border-[#D9481C]"
+              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-bold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
             >
               <option value="Todos">Todos os bairros</option>
               {bairrosDaCidade.map((b) => (
@@ -130,15 +136,17 @@ export function ExplorePage({
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Buscar ponto</label>
+            <label htmlFor="explore-busca" className="mb-1 block text-[11px] font-bold uppercase text-[#6B625A]">Buscar ponto</label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#9A8F84]" />
               <input
+                id="explore-busca"
+                name="busca"
                 type="text"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Frango, espeto..."
-                className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] py-2.5 pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#D9481C]"
+                className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] py-2.5 pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
               />
             </div>
           </div>

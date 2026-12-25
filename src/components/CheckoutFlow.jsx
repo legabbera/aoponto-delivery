@@ -121,15 +121,17 @@ export function CheckoutFlow({
           </div>
 
           <div className="mt-4">
-            <label className="mb-1 block text-xs font-bold text-[#6B625A]">
+            <label htmlFor="checkout-observacao" className="mb-1 block text-xs font-bold text-[#6B625A]">
               Observações do pedido (opcional)
             </label>
             <textarea
+              id="checkout-observacao"
+              name="observacao"
               rows={2}
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
               placeholder="Ex: Frango bem dourado, sem farofa, cortar ao meio..."
-              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] p-3 text-xs font-semibold outline-none focus:border-[#D9481C]"
+              className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] p-3 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
             />
           </div>
 
@@ -197,36 +199,57 @@ export function CheckoutFlow({
           {tipoEntrega === 'delivery' && (
             <div className="mt-4 space-y-3">
               <div className="grid grid-cols-3 gap-2.5">
-                <input
-                  type="text"
-                  placeholder="Rua / Avenida *"
-                  value={rua}
-                  onChange={(e) => setRua(e.target.value)}
-                  className="col-span-2 rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                />
-                <input
-                  type="text"
-                  placeholder="Nº *"
-                  value={numero}
-                  onChange={(e) => setNumero(e.target.value)}
-                  className="rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                />
+                <div className="col-span-2">
+                  <label htmlFor="checkout-rua" className="sr-only">Rua ou Avenida</label>
+                  <input
+                    id="checkout-rua"
+                    name="street-address"
+                    type="text"
+                    autoComplete="street-address"
+                    placeholder="Rua / Avenida *"
+                    value={rua}
+                    onChange={(e) => setRua(e.target.value)}
+                    className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="checkout-numero" className="sr-only">Número</label>
+                  <input
+                    id="checkout-numero"
+                    name="address-number"
+                    type="text"
+                    placeholder="Nº *"
+                    value={numero}
+                    onChange={(e) => setNumero(e.target.value)}
+                    className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
-                <input
-                  type="text"
-                  placeholder="Bairro *"
-                  value={bairro}
-                  onChange={(e) => setBairro(e.target.value)}
-                  className="rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                />
-                <input
-                  type="text"
-                  placeholder="Ponto de referência / Apto"
-                  value={referencia}
-                  onChange={(e) => setReferencia(e.target.value)}
-                  className="rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                />
+                <div>
+                  <label htmlFor="checkout-bairro" className="sr-only">Bairro</label>
+                  <input
+                    id="checkout-bairro"
+                    name="address-level3"
+                    type="text"
+                    placeholder="Bairro *"
+                    value={bairro}
+                    onChange={(e) => setBairro(e.target.value)}
+                    className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="checkout-referencia" className="sr-only">Ponto de referência ou Apartamento</label>
+                  <input
+                    id="checkout-referencia"
+                    name="address-line2"
+                    type="text"
+                    placeholder="Ponto de referência / Apto"
+                    value={referencia}
+                    onChange={(e) => setReferencia(e.target.value)}
+                    className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -310,15 +333,18 @@ export function CheckoutFlow({
 
           {metodoPagamento === 'dinheiro' && (
             <div className="mt-4">
-              <label className="mb-1 block text-xs font-bold text-[#6B625A]">
+              <label htmlFor="checkout-troco" className="mb-1 block text-xs font-bold text-[#6B625A]">
                 Precisa de troco para quanto? (Opcional)
               </label>
               <input
+                id="checkout-troco"
+                name="troco"
                 type="text"
+                inputMode="decimal"
                 placeholder="Ex: 100,00"
                 value={trocoPara}
                 onChange={(e) => setTrocoPara(e.target.value)}
-                className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C]"
+                className="w-full rounded-xl border border-[#E8DFD1] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
               />
             </div>
           )}

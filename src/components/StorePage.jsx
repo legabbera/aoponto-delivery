@@ -101,6 +101,7 @@ export function StorePage({ loja, cart, onAdd, onRemove, onBack, onGoToOrder }) 
                   <div className="flex items-center gap-2 rounded-xl border border-[#D9481C]/30 bg-[#FFF5F0] px-2 py-1">
                     <button
                       type="button"
+                      aria-label={`Diminuir quantidade de ${prod.nome}`}
                       onClick={() => onRemove(prod.id)}
                       className="rounded-lg p-1 text-[#D9481C] hover:bg-[#D9481C]/10"
                     >
@@ -111,6 +112,7 @@ export function StorePage({ loja, cart, onAdd, onRemove, onBack, onGoToOrder }) 
                     </span>
                     <button
                       type="button"
+                      aria-label={`Aumentar quantidade de ${prod.nome}`}
                       onClick={() => onAdd(prod)}
                       className="rounded-lg p-1 text-[#D9481C] hover:bg-[#D9481C]/10"
                     >
@@ -134,7 +136,7 @@ export function StorePage({ loja, cart, onAdd, onRemove, onBack, onGoToOrder }) 
 
       {/* Barra Flutuante do Carrinho */}
       {totalItens > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E8DFD1] bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E8DFD1] bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-md">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
             <div>
               <div className="text-xs font-bold text-[#6B625A]">

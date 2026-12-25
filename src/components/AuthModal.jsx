@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CreditCard, Lock, Mail, MapPin, User, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -21,6 +21,14 @@ export function AuthModal({ onClose, onAuthSuccess, initialUser }) {
 
   // Pagamento preferido
   const [pagamentoPref, setPagamentoPref] = useState(initialUser?.pagamentoPref || 'pix');
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handleGoogleOAuth = async () => {
     setLoading(true);
@@ -85,17 +93,22 @@ export function AuthModal({ onClose, onAuthSuccess, initialUser }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#FFFDF9] p-6 text-[#1E1B18] shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#FFFDF9] p-6 text-[#1E1B18] shadow-2xl"
+      >
         <div className="flex items-center justify-between border-b border-[#E8DFD1] pb-3">
           <div>
-            <h2 className="text-lg font-black">
+            <h2 id="auth-modal-title" className="text-lg font-black">
               {mode === 'login' ? 'Entrar no Ao Ponto Delivery' : 'Cadastro do Cliente'}
             </h2>
             <p className="text-xs text-[#6B625A]">
               Guarde seus dados, endereço e forma de pagamento para pedir em 1 clique.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-xl p-1.5 hover:bg-[#FAF6EE]">
+          <button type="button" aria-label="Fechar modal" onClick={onClose} className="rounded-xl p-1.5 hover:bg-[#FAF6EE]">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -142,44 +155,66 @@ export function AuthModal({ onClose, onAuthSuccess, initialUser }) {
             </div>
             {mode === 'register' && (
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <input
-                  type="text"
-                  required
-                  placeholder="Nome completo *"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  className="rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                />
-                <input
-                  type="text"
-                  placeholder="WhatsApp (21) 99999-0000"
-                  value={telefone}
-                  onChange={(e) => setTelefone(e.target.value)}
-                  className="rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                />
+                <div>
+                  <label htmlFor="auth-nome" className="sr-only">Nome completo</label>
+                  <input
+                    id="auth-nome"
+                    name="name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    placeholder="Nome completo *"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    className="w-full rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="auth-telefone" className="sr-only">WhatsApp</label>
+                  <input
+                    id="auth-telefone"
+                    name="tel"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="WhatsApp (21) 99999-0000"
+                    value={telefone}
+                    onChange={(e) => setTelefone(e.target.value)}
+                    className="w-full rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                  />
+                </div>
               </div>
             )}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div className="relative">
+                <label htmlFor="auth-email" className="sr-only">Seu e-mail</label>
                 <Mail className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#9A8F84]" />
                 <input
+                  id="auth-email"
+                  name="email"
                   type="email"
                   required
+                  autoComplete="email"
+                  spellCheck={false}
                   placeholder="Seu e-mail *"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-[#E8DFD1] bg-white py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-[#D9481C]"
+                  className="w-full rounded-xl border border-[#E8DFD1] bg-white py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
                 />
               </div>
               <div className="relative">
+                <label htmlFor="auth-senha" className="sr-only">Senha</label>
                 <Lock className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#9A8F84]" />
                 <input
+                  id="auth-senha"
+                  name="password"
                   type="password"
                   required
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   placeholder="Senha (mín. 6 dígitos)"
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
-                  className="w-full rounded-xl border border-[#E8DFD1] bg-white py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-[#D9481C]"
+                  className="w-full rounded-xl border border-[#E8DFD1] bg-white py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
                 />
               </div>
             </div>
@@ -193,36 +228,57 @@ export function AuthModal({ onClose, onAuthSuccess, initialUser }) {
                   <MapPin className="h-3.5 w-3.5" /> Endereço de Entrega
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Rua / Avenida"
-                    value={rua}
-                    onChange={(e) => setRua(e.target.value)}
-                    className="col-span-2 rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Número"
-                    value={numero}
-                    onChange={(e) => setNumero(e.target.value)}
-                    className="rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                  />
+                  <div className="col-span-2">
+                    <label htmlFor="auth-rua" className="sr-only">Rua ou Avenida</label>
+                    <input
+                      id="auth-rua"
+                      name="street-address"
+                      type="text"
+                      autoComplete="street-address"
+                      placeholder="Rua / Avenida"
+                      value={rua}
+                      onChange={(e) => setRua(e.target.value)}
+                      className="w-full rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-numero" className="sr-only">Número</label>
+                    <input
+                      id="auth-numero"
+                      name="address-number"
+                      type="text"
+                      placeholder="Número"
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value)}
+                      className="w-full rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Bairro"
-                    value={bairro}
-                    onChange={(e) => setBairro(e.target.value)}
-                    className="rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Complemento / Ref."
-                    value={complemento}
-                    onChange={(e) => setComplemento(e.target.value)}
-                    className="rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C]"
-                  />
+                  <div>
+                    <label htmlFor="auth-bairro" className="sr-only">Bairro</label>
+                    <input
+                      id="auth-bairro"
+                      name="address-level3"
+                      type="text"
+                      placeholder="Bairro"
+                      value={bairro}
+                      onChange={(e) => setBairro(e.target.value)}
+                      className="w-full rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-complemento" className="sr-only">Complemento ou Referência</label>
+                    <input
+                      id="auth-complemento"
+                      name="address-line2"
+                      type="text"
+                      placeholder="Complemento / Ref."
+                      value={complemento}
+                      onChange={(e) => setComplemento(e.target.value)}
+                      className="w-full rounded-xl border border-[#E8DFD1] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D9481C] focus-visible:ring-2 focus-visible:ring-[#D9481C]"
+                    />
+                  </div>
                 </div>
               </div>
 
