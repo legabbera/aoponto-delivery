@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Download,
   Flame,
@@ -13,6 +13,36 @@ import { WHATSAPP_SUPORTE } from '../data/stores';
 
 export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
   const [legalModal, setLegalModal] = useState(null); // 'lgpd' | 'termos' | null
+  const heroVideoRef = useRef(null);
+  const [videoVisible, setVideoVisible] = useState(false);
+
+  useEffect(() => {
+    const v = heroVideoRef.current;
+    if (!v) return;
+    v.playbackRate = 0.72; // Câmera lenta suave destacando a suculência dos pratos
+
+    const onPlay = () => {
+      v.playbackRate = 0.72;
+      setVideoVisible(true);
+    };
+    const onTimeUpdate = () => {
+      if (!v.duration || Number.isNaN(v.duration)) return;
+      const restante = v.duration - v.currentTime;
+      // Fade-out suave nos últimos 1.2s e fade-in suave na entrada
+      if (restante <= 1.2) {
+        setVideoVisible(false);
+      } else if (v.currentTime >= 0.15) {
+        setVideoVisible(true);
+      }
+    };
+
+    v.addEventListener('playing', onPlay);
+    v.addEventListener('timeupdate', onTimeUpdate);
+    return () => {
+      v.removeEventListener('playing', onPlay);
+      v.removeEventListener('timeupdate', onTimeUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     if (!legalModal) return;
@@ -86,9 +116,32 @@ export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
       </header>
 
       <main id="main-content">
-      {/* 1ª SEÇÃO — HERO */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1E1B18] via-[#2B1F1A] to-[#7C240B] px-4 py-16 text-white sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
+      {/* 1ª SEÇÃO — HERO COM VÍDEO DE FUNDO EM CÂMERA LENTA + FADE-IN / FADE-OUT */}
+      <section className="relative overflow-hidden bg-[#1E1B18] px-4 py-16 text-white sm:py-24">
+        <video
+          ref={heroVideoRef}
+          src="/hero-brasa.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 h-full w-full scale-[1.03] object-cover transition-opacity duration-1000 ease-in-out ${
+            videoVisible ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        {/* Overlay cinematográfico quente destacando a suculência sem perder leitura */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#1E1B18]/80 via-[#2B1F1A]/62 to-[#7C240B]/70"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1B18]/85 via-transparent to-[#1E1B18]/45"
+        />
+
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-[#FDBA74] backdrop-blur-sm">
               <Flame className="h-4 w-4 text-[#F97316]" />
