@@ -128,7 +128,7 @@ export default function App() {
                 onClick={() => setScreen('explore')}
                 className="flex items-center py-2"
               >
-                <img src="/logo-cor.png" alt="Ao Ponto Delivery" className="h-auto w-[140px] object-contain" />
+                <img src="/logo-cor.png" alt="Ao Ponto Delivery" style={{ width: '140px', height: 'auto' }} className="object-contain" />
               </button>
 
               <div className="flex items-center gap-2">
