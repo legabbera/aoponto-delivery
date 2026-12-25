@@ -68,8 +68,8 @@ export function LandingPage({ onEnterApp, canInstallPwa, onInstallPwa }) {
       {/* CABEÇALHO */}
       <header className="sticky top-0 z-40 border-b border-[#E8DFD1] bg-[#FAF6EE]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="#home" aria-label="Ao Ponto Delivery - Início" className="flex items-center">
-            <img src="/logo-cor.png" alt="Ao Ponto Delivery" className="h-10 w-auto object-contain sm:h-11" />
+          <a href="#home" aria-label="Ao Ponto Delivery - Início" className="flex items-center py-2">
+            <img src="/logo-cor.png" alt="Ao Ponto Delivery" className="h-auto w-[140px] object-contain" />
           </a>
 
           <nav className="hidden items-center gap-6 text-sm font-bold text-[#4A433C] md:flex">

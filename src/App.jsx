@@ -126,9 +126,9 @@ export default function App() {
                 type="button"
                 aria-label="Ir para o início do Ao Ponto Delivery"
                 onClick={() => setScreen('explore')}
-                className="flex items-center"
+                className="flex items-center py-2"
               >
-                <img src="/logo-cor.png" alt="Ao Ponto Delivery" className="h-9 w-auto object-contain" />
+                <img src="/logo-cor.png" alt="Ao Ponto Delivery" className="h-auto w-[140px] object-contain" />
               </button>
 
               <div className="flex items-center gap-2">
