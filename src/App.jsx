@@ -6,7 +6,7 @@ import { ExplorePage } from './components/ExplorePage';
 import { StorePage } from './components/StorePage';
 import { AuthModal } from './components/AuthModal';
 import { CheckoutFlow } from './components/CheckoutFlow';
-import { carregarLojasConectadas, fmtBRL } from './data/stores';
+import { carregarLojasConectadas, fmtBRL, normalizarSlug } from './data/stores';
 
 const USER_KEY = 'aoponto_delivery_user_v1';
 const ORDERS_KEY = 'aoponto_delivery_orders_v1';
@@ -45,7 +45,26 @@ export default function App() {
   });
 
   useEffect(() => {
-    carregarLojasConectadas().then(setLojas);
+    carregarLojasConectadas().then((lista) => {
+      setLojas(lista);
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const lojaParam = normalizarSlug(params.get('loja'));
+        if (lojaParam && Array.isArray(lista) && lista.length > 0) {
+          const encontrada = lista.find(
+            (l) => normalizarSlug(l.slug) === lojaParam || String(l.id) === params.get('loja') || normalizarSlug(l.nome) === lojaParam
+          );
+          if (encontrada) {
+            setSelectedLoja(encontrada);
+            setShowSplash(false);
+            setScreen('loja');
+          } else {
+            setShowSplash(false);
+            setScreen('explore');
+          }
+        }
+      } catch (_) {}
+    });
 
     const onBeforeInstall = (e) => {
       e.preventDefault();

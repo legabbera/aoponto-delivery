@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aoponto-delivery-v2';
+const CACHE_NAME = 'aoponto-delivery-v3';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/logo-branca.png', '/logo-cor.png', '/favicon.png'];
 
 self.addEventListener('install', (e) => {

@@ -188,18 +188,27 @@ export function embaralharLojas(lista) {
 }
 
 /** Busca lojas reais no Supabase do Ao Ponto e mescla com vitrine demo */
+export function normalizarSlug(valor) {
+  return String(valor || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export async function carregarLojasConectadas() {
   try {
     const { data: tenants } = await supabase
       .from('tenants')
-      .select('id, nome, cidade, bairro, telefone, logo_url, ativo')
+      .select('id, nome, slug, cidade, bairro, telefone, logo_url, ativo')
       .eq('ativo', true)
       .limit(20);
 
     if (Array.isArray(tenants) && tenants.length > 0) {
       const reais = tenants.map((t, idx) => ({
         id: t.id,
-        slug: (t.nome || `loja-${idx}`).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        slug: normalizarSlug(t.slug || t.nome || `loja-${idx}`),
         nome: t.nome || 'Ponto Parceiro Ao Ponto',
         categoria: 'Frango Assado & Churrasquinho',
         estado: 'RJ',
