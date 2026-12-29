@@ -65,7 +65,18 @@ export function StorePage({ loja, cart, onAdd, onRemove, onBack, onGoToOrder }) 
       </div>
 
       {/* Cardápio — Produtos com Preços */}
-      <h2 className="mt-6 text-base font-black text-[#1E1B18]">Cardápio da Loja</h2>
+      <div className="mt-6 flex items-center justify-between gap-2">
+        <h2 className="text-base font-black text-[#1E1B18]">Cardápio da Loja</h2>
+        {loja.ehCardapioReal ? (
+          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
+            ● Cardápio oficial em tempo real
+          </span>
+        ) : loja.ehBanco ? (
+          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800">
+            Catálogo padrão de vitrine
+          </span>
+        ) : null}
+      </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {loja.produtos.map((prod) => {
           const itemCart = cart.find((c) => c.id === prod.id);
@@ -91,7 +102,7 @@ export function StorePage({ loja, cart, onAdd, onRemove, onBack, onGoToOrder }) 
                   </div>
                   <p className="mt-0.5 text-xs text-[#6B625A]">{prod.desc}</p>
                   <div className="mt-1.5 text-sm font-black text-[#D9481C]">
-                    {fmtBRL(prod.preco)}
+                    {fmtBRL(prod.preco)}{prod.tipoPreco === 'kg' ? <span className="text-[11px] font-bold text-[#6B625A]"> /kg</span> : ''}
                   </div>
                 </div>
               </div>

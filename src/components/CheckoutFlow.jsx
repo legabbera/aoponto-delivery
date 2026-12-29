@@ -10,7 +10,7 @@ import {
   Store,
   Truck,
 } from 'lucide-react';
-import { fmtBRL } from '../data/stores';
+import { enviarPedidoAoPonto, fmtBRL } from '../data/stores';
 
 export function CheckoutFlow({
   step, // 'pedido' | 'entrega' | 'pagamento' | 'finalizado'
@@ -32,6 +32,8 @@ export function CheckoutFlow({
   const [trocoPara, setTrocoPara] = useState('');
   const [pixCopiado, setPixCopiado] = useState(false);
   const [pedidoCodigo, setPedidoCodigo] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [syncOnline, setSyncOnline] = useState(false);
 
   const subtotal = cart.reduce((acc, i) => acc + i.preco * i.qty, 0);
   const taxa = tipoEntrega === 'delivery' ? Number(loja?.taxaEntrega || 0) : 0;
@@ -42,12 +44,34 @@ export function CheckoutFlow({
       ? `Retirada no balcão — ${loja.nome}`
       : `${rua || 'Rua não informada'}, ${numero || 's/n'} - ${bairro}${referencia ? ` (${referencia})` : ''}`;
 
-  const finalizarPedido = () => {
+  const finalizarPedido = async () => {
+    if (enviando) return;
+    setEnviando(true);
     const codigo = `AP-${Math.floor(1000 + Math.random() * 9000)}`;
-    setPedidoCodigo(codigo);
+    const horaAtual = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     const resumoItens = cart.map((i) => `${i.qty}x ${i.nome}`).join(', ');
+
+    const resBanco = await enviarPedidoAoPonto(loja, {
+      codigo,
+      clienteNome: user?.nome || 'Cliente Ao Ponto Delivery',
+      clienteCelular: user?.telefone || '',
+      hora: horaAtual,
+      total,
+      tipoEntrega,
+      metodoPagamento,
+      endereco: enderecoFormatado,
+      observacao,
+      itens: cart,
+    });
+
+    setPedidoCodigo(codigo);
+    setSyncOnline(Boolean(resBanco?.ok));
+    setEnviando(false);
+
     onOrderComplete({
       codigo,
+      supabaseId: resBanco?.pedidoId || null,
+      syncOnline: Boolean(resBanco?.ok),
       lojaNome: loja.nome,
       itensTexto: resumoItens,
       total,
@@ -55,7 +79,7 @@ export function CheckoutFlow({
       endereco: enderecoFormatado,
       metodoPagamento,
       status: 'Recebido pela loja',
-      hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      hora: horaAtual,
     });
     setStep('finalizado');
   };
@@ -374,10 +398,11 @@ export function CheckoutFlow({
             </button>
             <button
               type="button"
+              disabled={enviando}
               onClick={finalizarPedido}
-              className="flex-1 rounded-xl bg-emerald-600 py-3 text-xs font-extrabold text-white shadow-md hover:bg-emerald-700"
+              className="flex-1 rounded-xl bg-emerald-600 py-3 text-xs font-extrabold text-white shadow-md hover:bg-emerald-700 disabled:opacity-60"
             >
-              ✅ Confirmar Pedido ({fmtBRL(total)})
+              {enviando ? '⏳ Enviando para a loja...' : `✅ Confirmar Pedido (${fmtBRL(total)})`}
             </button>
           </div>
         </div>
@@ -400,7 +425,12 @@ export function CheckoutFlow({
           <div className="mt-5 rounded-2xl bg-[#FAF6EE] p-4 text-left text-xs text-[#4A433C]">
             <div><strong>Entrega:</strong> {enderecoFormatado}</div>
             <div className="mt-1"><strong>Pagamento:</strong> {metodoPagamento.toUpperCase()} &bull; <strong>Total:</strong> {fmtBRL(total)}</div>
-            <div className="mt-1"><strong>Status:</strong> 🟢 Recebido pela loja (acompanhe em Meus Pedidos)</div>
+            <div className="mt-1">
+              <strong>Status:</strong>{' '}
+              {syncOnline
+                ? '🟢 Enviado direto para o painel da loja (acompanhe ao vivo em Meus Pedidos)'
+                : '🟢 Registrado! Envie no WhatsApp abaixo para confirmar na loja'}
+            </div>
           </div>
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">

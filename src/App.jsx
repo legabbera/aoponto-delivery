@@ -6,7 +6,7 @@ import { ExplorePage } from './components/ExplorePage';
 import { StorePage } from './components/StorePage';
 import { AuthModal } from './components/AuthModal';
 import { CheckoutFlow } from './components/CheckoutFlow';
-import { carregarLojasConectadas, fmtBRL, normalizarSlug } from './data/stores';
+import { buscarStatusPedidosCliente, carregarLojasConectadas, fmtBRL, normalizarSlug } from './data/stores';
 
 const USER_KEY = 'aoponto_delivery_user_v1';
 const ORDERS_KEY = 'aoponto_delivery_orders_v1';
@@ -73,6 +73,28 @@ export default function App() {
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
+
+  useEffect(() => {
+    if (screen !== 'meus-pedidos' || myOrders.length === 0) return;
+    let cancelado = false;
+    buscarStatusPedidosCliente(myOrders).then((mapa) => {
+      if (cancelado || !mapa || Object.keys(mapa).length === 0) return;
+      setMyOrders((prev) => {
+        const atualizado = prev.map((o) =>
+          o.supabaseId && mapa[o.supabaseId]
+            ? { ...o, status: mapa[o.supabaseId].statusRotulo, statusCodigo: mapa[o.supabaseId].statusCodigo }
+            : o
+        );
+        try {
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(atualizado));
+        } catch {}
+        return atualizado;
+      });
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [screen]);
 
   const handleInstallPwa = async () => {
     if (deferredPrompt) {

@@ -187,7 +187,22 @@ export function embaralharLojas(lista) {
   return [...shuffle(abertas), ...shuffle(fechadas)];
 }
 
-/** Busca lojas reais no Supabase do Ao Ponto e mescla com vitrine demo */
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function ehUuidValido(v) {
+  return Boolean(v && UUID_REGEX.test(String(v)));
+}
+
+export const STATUS_LABEL_APD = {
+  aguardando: 'Recebido pela loja',
+  confirmado: 'Confirmado pela loja',
+  preparo: 'Na brasa / Em preparo',
+  pronto: 'Pronto para entrega/retirada',
+  entregue: 'Entregue / Finalizado',
+  cancelado: 'Cancelado',
+};
+
+/** Busca lojas reais e seus respectivos produtos no Supabase do Ao Ponto */
 export function normalizarSlug(valor) {
   return String(valor || '')
     .toLowerCase()
@@ -199,39 +214,155 @@ export function normalizarSlug(valor) {
 
 export async function carregarLojasConectadas() {
   try {
-    const { data: tenants } = await supabase
-      .from('tenants')
-      .select('id, nome, slug, cidade, bairro, telefone, logo_url, ativo')
-      .eq('ativo', true)
-      .limit(20);
+    const [{ data: tenants }, { data: produtos }, { data: owners }] = await Promise.all([
+      supabase
+        .from('tenants')
+        .select('id, nome, slug, plano, created_at')
+        .neq('plano', 'bloqueado')
+        .neq('slug', 'master')
+        .order('created_at', { ascending: false })
+        .limit(30),
+      supabase
+        .from('produtos')
+        .select('id, tenant_id, nome, descricao, preco, tipo_preco, emoji, ativo')
+        .eq('ativo', true),
+      supabase
+        .from('profiles')
+        .select('tenant_id, celular, role')
+        .eq('role', 'owner'),
+    ]);
+
+    const produtosPorTenant = new Map();
+    (produtos || []).forEach((p) => {
+      if (!p?.tenant_id) return;
+      if (!produtosPorTenant.has(p.tenant_id)) produtosPorTenant.set(p.tenant_id, []);
+      produtosPorTenant.get(p.tenant_id).push({
+        id: p.id,
+        nome: p.nome,
+        desc: p.descricao || 'Assado na brasa ao ponto',
+        preco: Number(p.preco) || 0,
+        tipoPreco: p.tipo_preco || 'unidade',
+        emoji: p.emoji || '🍗',
+        ehBanco: true,
+      });
+    });
+
+    const zapPorTenant = new Map();
+    (owners || []).forEach((o) => {
+      if (!o?.tenant_id || !o?.celular) return;
+      const dig = String(o.celular).replace(/\D/g, '');
+      if (dig) zapPorTenant.set(o.tenant_id, dig.length <= 11 ? `55${dig}` : dig);
+    });
 
     if (Array.isArray(tenants) && tenants.length > 0) {
-      const reais = tenants.map((t, idx) => ({
-        id: t.id,
-        slug: normalizarSlug(t.slug || t.nome || `loja-${idx}`),
-        nome: t.nome || 'Ponto Parceiro Ao Ponto',
-        categoria: 'Frango Assado & Churrasquinho',
-        estado: 'RJ',
-        cidade: t.cidade || 'Rio de Janeiro',
-        bairro: t.bairro || 'Tijuca',
-        aberto: true,
-        horario: 'Aberto hoje • Ao Ponto Lojas',
-        tempoEntrega: '25–40 min',
-        taxaEntrega: 6.0,
-        avaliacao: 4.9,
-        chavePix: t.telefone || 'pix@aoponto.app.br',
-        whatsapp: (t.telefone || WHATSAPP_SUPORTE).replace(/\D/g, ''),
-        logoUrl: t.logo_url || '',
-        corLogo: '#D9481C',
-        iniciais: (t.nome || 'AP').slice(0, 2).toUpperCase(),
-        destaque: 'Loja oficial conectada ao Ao Ponto',
-        produtos: LOJAS_DEMO[0].produtos,
-      }));
+      const reais = tenants.map((t, idx) => {
+        const prods = produtosPorTenant.get(t.id) || [];
+        const temProdsReais = prods.length > 0;
+        const zap = zapPorTenant.get(t.id) || WHATSAPP_SUPORTE;
+        return {
+          id: t.id,
+          slug: normalizarSlug(t.slug || t.nome || `loja-${idx}`),
+          nome: t.nome || 'Ponto Parceiro Ao Ponto',
+          categoria: 'Frango Assado & Churrasquinho',
+          estado: 'RJ',
+          cidade: 'Rio de Janeiro',
+          bairro: 'Centro',
+          aberto: true,
+          horario: 'Aberto hoje • Ao Ponto Lojas',
+          tempoEntrega: '25–40 min',
+          taxaEntrega: 6.0,
+          avaliacao: 4.9,
+          chavePix: zapPorTenant.get(t.id)?.replace(/^55/, '') || 'Consultar WhatsApp da loja',
+          whatsapp: zap,
+          logoUrl: '',
+          corLogo: '#D9481C',
+          iniciais: (t.nome || 'AP').slice(0, 2).toUpperCase(),
+          destaque: temProdsReais ? 'Cardápio oficial em tempo real' : 'Loja oficial conectada ao Ao Ponto',
+          ehCardapioReal: temProdsReais,
+          ehBanco: true,
+          produtos: temProdsReais ? prods : LOJAS_DEMO[0].produtos,
+        };
+      });
       return embaralharLojas([...reais, ...LOJAS_DEMO]);
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn('[APD] Erro ao carregar lojas/produtos do Supabase:', err);
+  }
 
   return embaralharLojas(LOJAS_DEMO);
+}
+
+/** Grava o pedido finalizado no Supabase (public.pedidos + public.itens_pedido) */
+export async function enviarPedidoAoPonto(loja, dados) {
+  if (!loja?.id || !ehUuidValido(loja.id)) {
+    return { ok: false, motivo: 'loja_demo' };
+  }
+
+  try {
+    const hojeIso = new Date().toISOString().slice(0, 10);
+    const metaTag = `[APD|${dados.codigo}|${dados.tipoEntrega}|${dados.metodoPagamento}|${dados.endereco}|${dados.observacao || ''}]`;
+
+    const { data: pedido, error: pErr } = await supabase
+      .from('pedidos')
+      .insert({
+        tenant_id: loja.id,
+        cliente_nome: dados.clienteNome || 'Cliente Ao Ponto Delivery',
+        cliente_celular: String(dados.clienteCelular || '').replace(/\D/g, ''),
+        data_retirada: hojeIso,
+        horario_retirada: dados.hora || new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        status: 'aguardando',
+        total: Number(dados.total) || 0,
+        observacoes: metaTag,
+      })
+      .select()
+      .single();
+
+    if (pErr || !pedido) {
+      return { ok: false, motivo: pErr?.message || 'erro_insert' };
+    }
+
+    if (Array.isArray(dados.itens) && dados.itens.length > 0) {
+      const itensPayload = dados.itens.map((it) => ({
+        pedido_id: pedido.id,
+        produto_id: ehUuidValido(it.id) ? it.id : null,
+        produto_nome: it.nome,
+        quantidade: Number(it.qty) || 1,
+        preco_unitario: Number(it.preco) || 0,
+        observacao: dados.tipoEntrega === 'delivery' ? 'Ao Ponto Delivery' : 'Retirada Balcão (APD)',
+      }));
+      await supabase.from('itens_pedido').insert(itensPayload);
+    }
+
+    return { ok: true, pedidoId: pedido.id };
+  } catch (err) {
+    console.warn('[APD] Falha ao enviar pedido ao Supabase:', err);
+    return { ok: false, motivo: err?.message || 'erro_rede' };
+  }
+}
+
+/** Busca status atualizados no Supabase para os pedidos do cliente em Meus Pedidos */
+export async function buscarStatusPedidosCliente(myOrders = []) {
+  const ids = myOrders.map((o) => o?.supabaseId).filter((id) => ehUuidValido(id));
+  if (ids.length === 0) return {};
+
+  try {
+    const { data, error } = await supabase
+      .from('pedidos')
+      .select('id, status')
+      .in('id', ids);
+
+    if (error || !Array.isArray(data)) return {};
+    const mapa = {};
+    data.forEach((row) => {
+      mapa[row.id] = {
+        statusCodigo: row.status,
+        statusRotulo: STATUS_LABEL_APD[row.status] || row.status,
+      };
+    });
+    return mapa;
+  } catch (_) {
+    return {};
+  }
 }
 
 export function fmtBRL(v) {
